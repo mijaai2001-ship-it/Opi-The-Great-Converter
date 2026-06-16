@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEO SUKATAN: Cyberpunk Converter</title>
+    <!-- Menggunakan Font Google 'Orbitron' untuk vibe futuristik/sci-fi -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0d0e15;
+            --card-color: #1a1c29;
+            --neon-cyan: #00ffcc;
+            --neon-pink: #ff007f;
+            --text-gray: #888da8;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: #ffffff;
+            font-family: 'Share Tech Mono', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .phone-container {
+            width: 100%;
+            max-width: 400px;
+            background-color: #090a0f;
+            min-height: 100vh;
+            padding: 25px;
+            box-shadow: 0 0 30px rgba(0, 255, 204, 0.1);
+            border-left: 1px solid rgba(0, 255, 204, 0.2);
+            border-right: 1px solid rgba(0, 255, 204, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        header h1 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-cyan);
+            text-align: center;
+            font-size: 1.8rem;
+            letter-spacing: 4px;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.6);
+        }
+
+        /* Category Tabs */
+        .tabs {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: 2px solid rgba(136, 141, 168, 0.3);
+            color: var(--text-gray);
+            padding: 10px 0;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            border-color: var(--neon-pink);
+            color: #fff;
+            background: rgba(255, 0, 127, 0.15);
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.4);
+        }
+
+        /* Converter Cards */
+        .card {
+            background-color: var(--card-color);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .card.from-card {
+            border: 1px solid rgba(0, 255, 204, 0.3);
+        }
+
+        .card.to-card {
+            border: 1px solid rgba(255, 0, 127, 0.3);
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.05);
+        }
+
+        .card-label {
+            color: var(--text-gray);
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        select {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.1rem;
+            font-family: 'Share Tech Mono', monospace;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            outline: none;
+            cursor: pointer;
+        }
+
+        select option {
+            background-color: var(--card-color);
+            color: white;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid var(--neon-cyan);
+            color: white;
+            font-size: 2rem;
+            font-family: 'Share Tech Mono', monospace;
+            margin-top: 15px;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        input[type="number"]:focus {
+            border-bottom-color: var(--neon-pink);
+        }
+
+        .result-display {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: var(--neon-pink);
+            margin-top: 15px;
+            text-shadow: 0 0 10px rgba(255, 0, 127, 0.6);
+            word-break: break-all;
+        }
+
+        .icon-swap {
+            text-align: center;
+            color: var(--neon-pink);
+            font-size: 1.8rem;
+            margin: 10px 0;
+            text-shadow: 0 0 8px rgba(255, 0, 127, 0.5);
+        }
+
+        /* Membuang arrow default pada input number */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        <header>
+            <h1>NEO SUKATAN</h1>
+        </header>
+
+        <!-- 1. Kategori Selector (Tabs) -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="changeCategory('Panjang')">PANJANG</button>
+            <button class="tab-btn" onclick="changeCategory('Berat')">BERAT</button>
+            <button class="tab-btn" onclick="changeCategory('Luas')">LUAS</button>
+        </div>
+
+        <!-- 2. Input Card (DARI) -->
+        <div class="card from-card">
+            <div class="card-label">DARI // INPUT</div>
+            <select id="fromUnit" onchange="calculate()"></select>
+            <input type="number" id="inputValue" placeholder="0.00" oninput="calculate()">
+        </div>
+
+        <!-- Icon Indicator -->
+        <div class="icon-swap">⚡</div>
+
+        <!-- 3. Output Card (KEPADA) -->
+        <div class="card to-card">
+            <div class="card-label">KEPADA // OUTPUT</div>
+            <select id="toUnit" onchange="calculate()"></select>
+            <div class="result-display" id="resultValue">0.0000</div>
+        </div>
+    </div>
+
+    <script>
+        // Data Unit Tradisional & Moden
+        const unitData = {
+            'Panjang': ['Meter (m)', 'Kaki (ft)', 'Ela (yd)', 'Jengkal', 'Hasta', 'Depa'],
+            'Berat': ['Kilogram (kg)', 'Pound (lb)', 'Tahil', 'Kati', 'Pikul'],
+            'Luas': ['Meter Persegi (m²)', 'Kaki Persegi (ft²)', 'Ekar', 'Relung']
+        };
+
+        let currentCategory = 'Panjang';
+
+        // Fungsi Tukar Kategori Tab
+        function changeCategory(category) {
+            currentCategory = category;
+            
+            // Kemaskini stail butang aktif
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => {
+                if(btn.innerText.toLowerCase() === category.toLowerCase()) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            // Set semula dropdown dan input
+            populateDropdowns();
+            document.getElementById('inputValue').value = '';
+            document.getElementById('resultValue').innerText = '0.0000';
+        }
+
+        // Isi data dalam Dropdown mengikut kategori
+        function populateDropdowns() {
+            const fromSelect = document.getElementById('fromUnit');
+            const toSelect = document.getElementById('toUnit');
+            const units = unitData[currentCategory];
+
+            fromSelect.innerHTML = '';
+            toSelect.innerHTML = '';
+
+            units.forEach((unit, index) => {
+                let opt1 = document.createElement('option');
+                opt1.value = unit;
+                opt1.innerHTML = unit;
+                fromSelect.appendChild(opt1);
+
+                let opt2 = document.createElement('option');
+                opt2.value = unit;
+                opt2.innerHTML = unit;
+                // Set default toUnit berbeza dengan fromUnit
+                if(index === 1) opt2.selected = true; 
+                toSelect.appendChild(opt2);
+            });
+        }
+
+        // Logik Pengiraan / Formula Penukaran
+        function calculate() {
+            const inputValue = parseFloat(document.getElementById('inputValue').value);
+            const fromUnit = document.getElementById('fromUnit').value;
+            const toUnit = document.getElementById('toUnit').value;
+            const resultDisplay = document.getElementById('resultValue');
+
+            if (isNaN(inputValue) || inputValue === 0) {
+                resultDisplay.innerText = '0.0000';
+                return;
+            }
+
+            let valueInBase = 0;
+
+            // --- LOGIK PANJANG (Asas: Meter) ---
+            if (currentCategory === 'Panjang') {
+                if (fromUnit === 'Meter (m)') valueInBase = inputValue;
+                else if (fromUnit === 'Kaki (ft)') valueInBase = inputValue * 0.3048;
+                else if (fromUnit === 'Ela (yd)') valueInBase = inputValue * 0.9144;
+                else if (fromUnit === 'Jengkal') valueInBase = inputValue * 0.2286;
+                else if (fromUnit === 'Hasta') valueInBase = inputValue * 0.4572;
+                else if (fromUnit === 'Depa') valueInBase = inputValue * 1.8288;
+
+                if (toUnit === 'Meter (m)') result = valueInBase;
+                else if (toUnit === 'Kaki (ft)') result = valueInBase / 0.3048;
+                else if (toUnit === 'Ela (yd)') result = valueInBase / 0.9144;
+                else if (toUnit === 'Jengkal') result = valueInBase / 0.2286;
+                else if (toUnit === 'Hasta') result = valueInBase / 0.4572;
+                else if (toUnit === 'Depa') result = valueInBase / 1.8288;
+            }
+            // --- LOGIK BERAT (Asas: Kilogram) ---
+            else if (currentCategory === 'Berat') {
+                if (fromUnit === 'Kilogram (kg)') valueInBase = inputValue;
+                else if (fromUnit === 'Pound (lb)') valueInBase = inputValue * 0.453592;
+                else if (fromUnit === 'Tahil') valueInBase = inputValue * 0.0378;
+                else if (fromUnit === 'Kati') valueInBase = inputValue * 0.6048;
+                else if (fromUnit === 'Pikul') valueInBase = inputValue * 60.48;
+
+                if (toUnit === 'Kilogram (kg)') result = valueInBase;
+                else if (toUnit === 'Pound (lb)') result = valueInBase / 0.453592;
+                else if (toUnit === 'Tahil') result = valueInBase / 0.0378;
+                else if (toUnit === 'Kati') result = valueInBase / 0.6048;
+                else if (toUnit === 'Pikul') result = valueInBase / 60.48;
+            }
+            // --- LOGIK LUAS (Asas: Meter Persegi) ---
+            else if (currentCategory === 'Luas') {
+                if (fromUnit === 'Meter Persegi (m²)') valueInBase = inputValue;
+                else if (fromUnit === 'Kaki Persegi (ft²)') valueInBase = inputValue * 0.092903;
+                else if (fromUnit === 'Ekar') valueInBase = inputValue * 4046.86;
+                else if (fromUnit === 'Relung') valueInBase = inputValue * 2877.74;
+
+                if (toUnit === 'Meter Persegi (m²)') result = valueInBase;
+                else if (toUnit === 'Kaki Persegi (ft²)') result = valueInBase / 0.092903;
+                else if (toUnit === 'Ekar') result = valueInBase / 4046.86;
+                else if (toUnit === 'Relung') result = valueInBase / 2877.74;
+            }
+
+            // Papar jawapan terhad kepada 4 tempat perpuluhan
+            resultDisplay.innerText = result.toFixed(4);
+        }
+
+        // Jalankan fungsi ini pada permulaan apps dibuka
+        populateDropdowns();
+    </script>
+</body>
+</html>
